@@ -18,7 +18,6 @@ struct GlamshotApp: App {
             GlamshotCommands()
             FamilyHelpCommands(
                 help: URL(string: "https://github.com/dmccullum/Glamshot#readme")!,
-                releaseNotes: URL(string: "https://github.com/dmccullum/Glamshot/releases"),
                 reportIssue: URL(string: "https://github.com/dmccullum/Glamshot/issues/new")
             )
         }
