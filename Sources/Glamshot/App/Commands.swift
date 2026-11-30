@@ -106,7 +106,7 @@ struct GlamshotCommands: Commands {
             .disabled(inspectorShown == nil)
             Divider()
             Button("Zoom In") { model?.zoom = .actual }
-                .keyboardShortcut("+")
+                .keyboardShortcut("=", modifiers: .command)
                 .disabled(model == nil || model?.zoom == .actual)
             Button("Zoom Out") { model?.zoom = .fit }
                 .keyboardShortcut("-")
