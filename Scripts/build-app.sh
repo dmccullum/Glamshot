@@ -11,6 +11,12 @@ INTENTS_DIR="$PWD/.build/appintents"
 mkdir -p "$INTENTS_DIR"
 print -r -- '["AppIntent","EntityQuery","AppEntity","TransientEntity","AppEnum","AppShortcutProviding","AppShortcutsProvider","AnyResolverProviding","AppIntentsPackage","DynamicOptionsProvider","_IntentValueRepresentable","_AssistantIntentsProvider","_GenerativeFunctionExtractable"]' \
     > "$INTENTS_DIR/protocols.json"
+# Every module that compiles writes that one const-values path, so it only holds Glamshot's values
+# when the Glamshot module compiles (last, after its dependencies). Drop its intermediates so it
+# always does; otherwise a build where only a dependency recompiles leaves "[]" there.
+rm -rf "$INTENTS_DIR/Glamshot.swiftconstvalues" \
+    .build/out/Intermediates.noindex/Glamshot.build/Release/Glamshot-p.build \
+    ".build/$CONFIGURATION/Glamshot.build"
 swift build -c "$CONFIGURATION" --disable-sandbox --product Glamshot \
     -Xswiftc -emit-const-values-path -Xswiftc "$INTENTS_DIR/Glamshot.swiftconstvalues" \
     -Xswiftc -Xfrontend -Xswiftc -const-gather-protocols-file \
