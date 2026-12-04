@@ -68,5 +68,27 @@ xcrun actool "${ICON_ARGS[@]}" "$PWD/Resources/Assets.xcassets" \
     --errors --warnings >/dev/null
 
 cp Resources/Info.plist "$APP/Contents/Info.plist"
-codesign --force --sign - "$APP"
+
+# SIGN_IDENTITY unset or "-" signs ad hoc, as local builds always have. A real identity (scripts/release.sh
+# passes Developer ID) signs inside-out with the hardened runtime and a secure timestamp: nested code
+# first, deepest first, then the app with its entitlements. Never --deep.
+SIGN_IDENTITY="${SIGN_IDENTITY:--}"
+if [[ "$SIGN_IDENTITY" == "-" ]]; then
+    codesign --force --sign - "$APP"
+else
+    SIGN_ARGS=(--force --options runtime --timestamp --sign "$SIGN_IDENTITY")
+    nested=()
+    for item in "$APP"/Contents/**/*(.N,/N); do
+        [[ "$item" == "$APP/Contents/MacOS/Glamshot" ]] && continue
+        case "$item" in
+            *.framework|*.xpc|*.app|*.appex) nested+=("$item") ;;
+            *) [[ -f "$item" ]] && file -b "$item" | grep -q 'Mach-O' && nested+=("$item") ;;
+        esac
+    done
+    # Deepest paths first so containers are signed after what they hold.
+    for item in ${(On)nested}; do
+        codesign "${SIGN_ARGS[@]}" "$item"
+    done
+    codesign "${SIGN_ARGS[@]}" --entitlements Resources/Glamshot.entitlements "$APP"
+fi
 echo "$APP"
