@@ -1,5 +1,6 @@
 import AppKit
 import DMKit
+import DMUpdates
 import SwiftUI
 
 @main
@@ -14,6 +15,7 @@ struct GlamshotApp: App {
         .windowToolbarStyle(.unified)
         .commands {
             AboutCommands()
+            UpdateCommands()
             UndoCommands()
             GlamshotCommands()
             FamilyHelpCommands(

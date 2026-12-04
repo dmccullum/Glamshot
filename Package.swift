@@ -10,7 +10,7 @@ let package = Package(
     ],
     dependencies: [
         // The family's shared package.
-        .package(url: "https://github.com/dmccullum/DMKit.git", from: "1.0.0"),
+        .package(url: "https://github.com/dmccullum/DMKit.git", from: "1.1.0"),
         // Undertone's gradient renderer, for canvas and desktop backgrounds.
         .package(url: "https://github.com/dmccullum/Undertone.git", from: "0.1.0")
     ],
@@ -23,6 +23,7 @@ let package = Package(
             dependencies: [
                 "GlamshotCore",
                 .product(name: "DMKit", package: "DMKit"),
+                .product(name: "DMUpdates", package: "DMKit"),
                 .product(name: "UndertoneKit", package: "Undertone")
             ],
             swiftSettings: [.defaultIsolation(MainActor.self)]

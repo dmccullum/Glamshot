@@ -80,6 +80,7 @@ cp Resources/Info.plist "$APP/Contents/Info.plist"
 # first, deepest first, then the app with its entitlements. Never --deep.
 SIGN_IDENTITY="${SIGN_IDENTITY:--}"
 if [[ "$SIGN_IDENTITY" == "-" ]]; then
+    ../DMKit/tools/embed-sparkle.sh "$APP" ".build/$CONFIGURATION" -
     codesign --force --sign - "$APP"
 else
     SIGN_ARGS=(--force --options runtime --timestamp --sign "$SIGN_IDENTITY")
@@ -95,6 +96,8 @@ else
     for item in ${(On)nested}; do
         codesign "${SIGN_ARGS[@]}" "$item"
     done
+    # Sparkle goes in after the loop above, which would re-sign its XPC services without their entitlements.
+    ../DMKit/tools/embed-sparkle.sh "$APP" ".build/$CONFIGURATION" "$SIGN_IDENTITY"
     codesign "${SIGN_ARGS[@]}" --entitlements Resources/Glamshot.entitlements "$APP"
 fi
 echo "$APP"
